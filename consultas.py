@@ -66,7 +66,16 @@ LIMIT 10
 # N es el parámetro $saltos, de 3 como máximo. Con N = 3 la consulta tiene que
 # responder en menos de 5 segundos.
 G4 = """
-// TODO
+MATCH (persona:Asistente {email: $email})-[:ASISTE]->(:Evento)<-[:ASISTE]-(i:Asistente)
+WITH persona, collect(DISTINCT i) AS conocidos
+UNWIND conocidos AS i
+MATCH (t:Asistente)
+WHERE t <> persona AND NOT t IN conocidos
+MATCH camino = shortestPath((i)-[:ASISTE*..6]-(t))
+WITH i, t, length(camino) / 2 AS saltos
+WHERE saltos <= $saltos
+RETURN i.nombre AS intermedio, t.nombre AS tercero, saltos
+ORDER BY saltos, intermedio, tercero
 """
 
 # ── G5 · Camino de influencia entre dos géneros ─────────────────────────────
