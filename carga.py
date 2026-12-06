@@ -14,8 +14,6 @@ from pathlib import Path
 
 from neo4j import Driver
 
-from conftest import driver
-
 COLECCIONES = ["recinto", "artista", "evento", "asistente", "asistencia"]
 
 
