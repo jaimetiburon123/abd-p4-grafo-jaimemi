@@ -88,7 +88,17 @@ ORDER BY saltos, intermedio, tercero
 # Si los dos géneros no están conectados, la consulta no devuelve filas. Eso es
 # correcto: hay dos géneros aislados en el grafo.
 G5 = """
-
+MATCH camino = allShortestPaths(
+    (desde:Genero {nombre: $desde})-[:PERTENECE_A*]-(hasta:Genero {nombre: $hasta})
+)
+WITH [n IN nodes(camino) WHERE n:Genero | n.nombre] AS generos,
+     [n IN nodes(camino) WHERE n:Artista | n.nombre] AS artistas_puente,
+     length(camino) / 2 AS saltos_de_genero
+RETURN generos,
+       artistas_puente,
+       saltos_de_genero
+ORDER BY artistas_puente
+LIMIT 1
 """
 
 # ── G6 · Camino más corto entre dos asistentes ──────────────────────────────
@@ -114,7 +124,22 @@ LIMIT 1
 # han visto), eventos (en cuántos eventos distintos), generos (lista ORDENADA).
 # Orden: coasistentes descendente, eventos descendente, artista ascendente.
 G7 = """
-// TODO
+MATCH (asistente:Asistente {email: $email})-[:ASISTE]->(:Evento)<-[:ASISTE]-(coasistente:Asistente)
+WHERE asistente <> coasistente
+MATCH (coasistente)-[:ASISTE]->(evento:Evento)<-[:ACTUA_EN]-(artista:Artista)
+WHERE NOT (asistente)-[:ASISTE]->(:Evento)<-[:ACTUA_EN]-(artista)
+WITH artista,
+     count(DISTINCT coasistente) AS coasistentes,
+     count(DISTINCT evento) AS eventos
+MATCH (artista)-[:PERTENECE_A]->(genero:Genero)
+WITH DISTINCT artista, coasistentes, eventos, genero.nombre AS genero
+ORDER BY genero ASC
+WITH artista, coasistentes, eventos, collect(genero) AS generos
+RETURN artista.nombre AS artista,
+       coasistentes,
+       eventos,
+       generos
+ORDER BY coasistentes DESC, eventos DESC, artista ASC
 """
 
 
