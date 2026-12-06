@@ -19,7 +19,12 @@ es el contrato de corrección.
 # Devuelve: persona, ciudad, eventos_juntos
 # Orden: eventos_juntos descendente y, a igualdad, persona ascendente.
 G1 = """
-// TODO
+MATCH (a:Asistente {email: $email})-[:ASISTE]->(e:Evento)<-[:ASISTE]-(otra:Asistente)
+WHERE a <> otra
+RETURN otra.nombre AS persona,
+       split(otra.direccion, ",")[0] AS ciudad,
+       count(DISTINCT e) AS eventos_juntos
+ORDER BY eventos_juntos DESC, persona ASC
 """
 
 # ── G2 · Artistas que han compartido cartel ─────────────────────────────────
@@ -35,7 +40,14 @@ G2 = """
 # coincidido. Devuelve: evento, coasistentes_que_fueron. Los diez primeros.
 # Orden: coasistentes_que_fueron descendente y, a igualdad, evento ascendente.
 G3 = """
-// TODO
+MATCH (asistente:Asistente {email: $email})-[:ASISTE]->(evento_compartido:Evento)<-[:ASISTE]-(coasistente:Asistente)
+WHERE asistente <> coasistente
+MATCH (coasistente)-[:ASISTE]->(evento:Evento)
+WHERE NOT (asistente)-[:ASISTE]->(evento)
+WITH evento, count(DISTINCT coasistente) AS coasistentes_que_fueron
+RETURN evento.titulo AS evento, coasistentes_que_fueron
+ORDER BY coasistentes_que_fueron DESC, evento ASC
+LIMIT 10
 """
 
 # ── G4 · Terceros alcanzables en 1..N saltos de co-asistencia ───────────────
@@ -60,7 +72,7 @@ G4 = """
 # Si los dos géneros no están conectados, la consulta no devuelve filas. Eso es
 # correcto: hay dos géneros aislados en el grafo.
 G5 = """
-// TODO
+
 """
 
 # ── G6 · Camino más corto entre dos asistentes ──────────────────────────────
