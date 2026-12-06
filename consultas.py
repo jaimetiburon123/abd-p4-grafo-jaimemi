@@ -98,7 +98,14 @@ G5 = """
 # Hay varios caminos igual de cortos: devuelve UNA sola fila, la del camino que
 # va primero al ordenar por eventos_puente.
 G6 = """
-// TODO
+MATCH (a:Asistente {email: $desde}), (b:Asistente {email: $hasta})
+MATCH camino = allShortestPaths((a)-[:ASISTE*]-(b))
+WITH [n IN nodes(camino) WHERE n:Asistente | n.nombre] AS personas,
+     [n IN nodes(camino) WHERE n:Evento | n.titulo] AS eventos_puente,
+     length(camino) / 2 AS saltos
+RETURN personas, eventos_puente, saltos
+ORDER BY eventos_puente
+LIMIT 1
 """
 
 # ── G7 · Artistas recomendados ──────────────────────────────────────────────
