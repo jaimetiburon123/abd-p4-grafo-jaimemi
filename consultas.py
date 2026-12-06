@@ -32,7 +32,14 @@ ORDER BY eventos_juntos DESC, persona ASC
 # Cada pareja debe salir UNA sola vez, no una por sentido.
 # Orden: eventos_juntos descendente, luego artista_a y artista_b ascendentes.
 G2 = """
-// TODO
+MATCH (a:Artista)-[:ACTUA_EN]->(e:Evento)<-[:ACTUA_EN]-(b:Artista)
+WHERE a.nombre < b.nombre
+WITH a, b, collect(e.titulo) AS titulos
+RETURN a.nombre AS artista_a,
+       b.nombre AS artista_b,
+       size(titulos) AS eventos_juntos,
+       titulos[0] AS un_ejemplo
+ORDER BY eventos_juntos DESC, artista_a, artista_b
 """
 
 # ── G3 · Eventos que se perdió pero vieron sus co-asistentes ────────────────
